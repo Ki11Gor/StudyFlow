@@ -1,14 +1,24 @@
+import os
+from dotenv import load_dotenv
 from flask import Flask, render_template
 from models import db
 from routes.auth import auth_bp
 from routes.subjects import subjects_bp
 from routes.tasks import tasks_bp
 
+load_dotenv()
+
 app = Flask(__name__)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///studyflow.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SECRET_KEY"] = "studyflow-secret-key"
+
+secret_key = os.getenv("SECRET_KEY")
+
+if not secret_key:
+    raise RuntimeError("SECRET_KEY is not configured")
+
+app.config["SECRET_KEY"] = secret_key
 
 db.init_app(app)
 
@@ -53,5 +63,7 @@ with app.app_context():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(
+        debug=os.getenv("FLASK_DEBUG", "0") == "1"
+    )
 

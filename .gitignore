@@ -10,3 +10,8 @@ instance/
 .coverage.*
 htmlcov/
 .pytest_cache/
+
+# Environment variables
+.env
+.env.*
+!.env.example
