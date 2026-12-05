@@ -164,7 +164,20 @@ def update_task(task_id):
 
     if "description" in data:
         task.description = str(data["description"]).strip()
+    
+    if "subject_id" in data:
+        subject_id = data["subject_id"]
 
+        subject = Subject.query.filter_by(
+            id=subject_id,
+            user_id=user_id
+        ).first()
+
+        if not subject:
+            return jsonify({"error": "Предмет не знайдено"}), 404
+
+        task.subject_id = subject_id
+    
     if "priority" in data:
         if data["priority"] not in ["low", "medium", "high"]:
             return jsonify({"error": "Некоректний пріоритет"}), 400
