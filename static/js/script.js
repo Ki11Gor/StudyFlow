@@ -341,6 +341,12 @@ if (tasksList) {
     let allSubjects = [];
     let currentFilter = "all";
 
+    const searchInput = document.getElementById("task-search");
+    const subjectFilter = document.getElementById("filter-subject");
+    const priorityFilter = document.getElementById("filter-priority");
+    const tasksCount = document.getElementById("tasks-count");
+    const resetFilters = document.getElementById("reset-filters");
+
     function getPriorityText(priority) {
         if (priority === "high") return "Високий";
         if (priority === "medium") return "Середній";
@@ -352,9 +358,35 @@ if (tasksList) {
     function renderTasks() {
         tasksList.innerHTML = "";
 
-        const filteredTasks = currentFilter === "all"
-            ? allTasks
-            : allTasks.filter(task => task.status === currentFilter);
+        const searchQuery = searchInput.value.trim().toLowerCase();
+        const selectedSubject = subjectFilter.value;
+        const selectedPriority = priorityFilter.value;
+
+        const filteredTasks = allTasks.filter((task) => {
+        const matchesStatus =
+            currentFilter === "all" ||
+            task.status === currentFilter;
+
+        const matchesSearch =
+            task.title.toLowerCase().includes(searchQuery) ||
+            (task.description || "").toLowerCase().includes(searchQuery);
+
+        const matchesSubject =
+            selectedSubject === "all" ||
+         String(task.subject_id) === selectedSubject;
+
+        const matchesPriority =
+            selectedPriority === "all" ||
+            task.priority === selectedPriority;
+
+        return matchesStatus &&
+           matchesSearch &&
+           matchesSubject &&
+           matchesPriority;
+        });
+
+            tasksCount.textContent =
+            `Знайдено завдань: ${filteredTasks.length}`;
 
         if (filteredTasks.length === 0) {
             tasksList.innerHTML = "<p>Завдань поки немає.</p>";
@@ -481,6 +513,18 @@ if (tasksList) {
         allTasks = await tasksResponse.json();
         allSubjects = await subjectsResponse.json();
 
+        subjectFilter.innerHTML =
+            '<option value="all">Усі предмети</option>';
+
+        allSubjects.forEach((subject) => {
+            const option = document.createElement("option");
+
+            option.value = subject.id;
+            option.textContent = subject.name;
+
+            subjectFilter.appendChild(option);
+        });
+
         loading.style.display = "none";
 
         renderTasks();
@@ -504,6 +548,31 @@ if (tasksList) {
             renderTasks();
         });
     });
+
+
+
+    searchInput.addEventListener("input", renderTasks);
+
+    subjectFilter.addEventListener("change", renderTasks);
+
+    priorityFilter.addEventListener("change", renderTasks);
+
+        resetFilters.addEventListener("click", () => {
+        searchInput.value = "";
+        subjectFilter.value = "all";
+        priorityFilter.value = "all";
+
+        currentFilter = "all";
+
+    filterButtons.forEach((button) => {
+        button.classList.toggle(
+            "active",
+            button.dataset.status === "all"
+        );
+    });
+
+    renderTasks();
+});
 
     loadTasks();
 }
