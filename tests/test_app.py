@@ -25,11 +25,14 @@ def client():
     with test_app.app_context():
         db.create_all()
 
-        with test_app.test_client() as client:
-            yield client
+        try:
+            with test_app.test_client() as client:
+                yield client
 
-        db.session.remove()
-        db.drop_all()
+        finally:
+            db.session.remove()
+            db.drop_all()
+            db.engine.dispose()
 
 
 def test_register_success(client):
