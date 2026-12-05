@@ -1,5 +1,21 @@
 const loginForm = document.getElementById("login-form");
 
+function getPriorityText(priority) {
+        if (priority === "high") return "Високий";
+        if (priority === "medium") return "Середній";
+        if (priority === "low") return "Низький";
+
+        return priority;
+    }
+
+    function getStatusText(status) {
+    if (status === "planned") return "Заплановано";
+    if (status === "in_progress") return "В процесі";
+    if (status === "completed") return "Виконано";
+
+    return status;
+}
+
 if (loginForm) {
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -146,7 +162,7 @@ async function loadDashboard() {
             title.textContent = task.title;
 
             const priority = document.createElement("p");
-            priority.textContent = "Пріоритет: " + task.priority;
+            priority.textContent = "Пріоритет: " + getPriorityText(task.priority);
 
             information.appendChild(title);
             information.appendChild(priority);
@@ -347,14 +363,6 @@ if (tasksList) {
     const tasksCount = document.getElementById("tasks-count");
     const resetFilters = document.getElementById("reset-filters");
 
-    function getPriorityText(priority) {
-        if (priority === "high") return "Високий";
-        if (priority === "medium") return "Середній";
-        if (priority === "low") return "Низький";
-
-        return priority;
-    }
-
     function renderTasks() {
         tasksList.innerHTML = "";
 
@@ -389,9 +397,12 @@ if (tasksList) {
             `Знайдено завдань: ${filteredTasks.length}`;
 
         if (filteredTasks.length === 0) {
-            tasksList.innerHTML = "<p>Завдань поки немає.</p>";
-            return;
-        }
+             tasksList.innerHTML = allTasks.length === 0
+                ? "<p>Завдань поки немає. Створіть своє перше завдання.</p>"
+                : "<p>За вибраними параметрами нічого не знайдено. Спробуйте змінити або скинути фільтри.</p>";
+
+        return;
+}
 
         filteredTasks.forEach((task) => {
             const card = document.createElement("div");
@@ -415,6 +426,13 @@ if (tasksList) {
 
             info.appendChild(title);
             info.appendChild(subject);
+
+            const status = document.createElement("span");
+
+            status.className = `status-badge status-${task.status}`;
+            status.textContent = getStatusText(task.status);
+
+            info.appendChild(status);
 
             const date = document.createElement("div");
             date.className = "task-date";
