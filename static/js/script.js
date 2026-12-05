@@ -755,3 +755,25 @@ if (statisticsContent) {
 
     loadStatistics();
 }
+const logoutLinks = document.querySelectorAll(".logout-link");
+
+logoutLinks.forEach((link) => {
+    link.addEventListener("click", async (event) => {
+        event.preventDefault();
+
+        try {
+            const response = await fetch("/api/logout", {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                throw new Error("Не вдалося завершити сесію");
+            }
+
+            window.location.href = "/login";
+
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+});
