@@ -49,6 +49,48 @@
                 Виконані
             </button>
         </div>
+        <div class="advanced-filters">
+
+    <div class="search-group">
+        <label for="task-search">Пошук завдань</label>
+
+        <input
+            type="search"
+            id="task-search"
+            placeholder="Пошук за назвою або описом..."
+        >
+    </div>
+
+    <div class="filter-group">
+        <label for="filter-subject">Навчальний предмет</label>
+
+        <select id="filter-subject">
+            <option value="all">Усі предмети</option>
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="filter-priority">Пріоритет</label>
+
+        <select id="filter-priority">
+            <option value="all">Усі пріоритети</option>
+            <option value="low">Низький</option>
+            <option value="medium">Середній</option>
+            <option value="high">Високий</option>
+        </select>
+    </div>
+
+</div>
+
+<div class="filter-summary">
+
+    <p id="tasks-count">Знайдено завдань: 0</p>
+
+    <button type="button" id="reset-filters" class="reset-button">
+        Скинути фільтри
+    </button>
+
+</div>
 
         <p id="tasks-loading">Завантаження...</p>
         <p id="tasks-message" class="error-message"></p>

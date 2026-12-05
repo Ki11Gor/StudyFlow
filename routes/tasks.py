@@ -99,24 +99,18 @@ def create_task():
     if not subject:
         return jsonify({"error": "Предмет не знайдено"}), 404
 
-    if priority not in ["low", "medium", "high"]:
+    if priority not in VALID_PRIORITIES:
         return jsonify({"error": "Некоректний пріоритет"}), 400
 
-    if status not in ["planned", "in_progress", "completed"]:
+    if status not in VALID_STATUSES:
         return jsonify({"error": "Некоректний статус"}), 400
 
-    deadline = None
-
-    if deadline_value:
-        try:
-            deadline = datetime.strptime(
-                deadline_value,
-                "%Y-%m-%d"
-            ).date()
-        except ValueError:
-            return jsonify({
-                "error": "Некоректний формат дедлайну. Використовуйте YYYY-MM-DD"
-            }), 400
+    try:
+        deadline = parse_deadline(deadline_value)
+    except ValueError:
+        return jsonify({
+            "error": "Некоректний формат дедлайну. Використовуйте YYYY-MM-DD"
+        }), 400
 
     task = Task(
         title=title,
@@ -164,32 +158,39 @@ def update_task(task_id):
 
     if "description" in data:
         task.description = str(data["description"]).strip()
+    
+    if "subject_id" in data:
+        subject_id = data["subject_id"]
 
+        subject = Subject.query.filter_by(
+            id=subject_id,
+            user_id=user_id
+        ).first()
+
+        if not subject:
+            return jsonify({"error": "Предмет не знайдено"}), 404
+
+        task.subject_id = subject_id
+    
     if "priority" in data:
-        if data["priority"] not in ["low", "medium", "high"]:
+        if data["priority"] not in VALID_PRIORITIES:
             return jsonify({"error": "Некоректний пріоритет"}), 400
 
         task.priority = data["priority"]
 
     if "status" in data:
-        if data["status"] not in ["planned", "in_progress", "completed"]:
+        if data["status"] not in VALID_STATUSES:
             return jsonify({"error": "Некоректний статус"}), 400
 
         task.status = data["status"]
 
     if "deadline" in data:
-        if data["deadline"]:
-            try:
-                task.deadline = datetime.strptime(
-                    data["deadline"],
-                    "%Y-%m-%d"
-                ).date()
-            except ValueError:
-                return jsonify({
-                    "error": "Некоректний формат дедлайну. Використовуйте YYYY-MM-DD"
-                }), 400
-        else:
-            task.deadline = None
+        try:
+            task.deadline = parse_deadline(data["deadline"])
+        except ValueError:
+            return jsonify({
+                "error": "Некоректний формат дедлайну. Використовуйте YYYY-MM-DD"
+            }), 400
 
     db.session.commit()
 

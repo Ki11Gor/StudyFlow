@@ -1,5 +1,21 @@
 const loginForm = document.getElementById("login-form");
 
+function getPriorityText(priority) {
+        if (priority === "high") return "Високий";
+        if (priority === "medium") return "Середній";
+        if (priority === "low") return "Низький";
+
+        return priority;
+    }
+
+    function getStatusText(status) {
+    if (status === "planned") return "Заплановано";
+    if (status === "in_progress") return "В процесі";
+    if (status === "completed") return "Виконано";
+
+    return status;
+}
+
 if (loginForm) {
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -146,7 +162,7 @@ async function loadDashboard() {
             title.textContent = task.title;
 
             const priority = document.createElement("p");
-            priority.textContent = "Пріоритет: " + task.priority;
+            priority.textContent = "Пріоритет: " + getPriorityText(task.priority);
 
             information.appendChild(title);
             information.appendChild(priority);
@@ -341,25 +357,52 @@ if (tasksList) {
     let allSubjects = [];
     let currentFilter = "all";
 
-    function getPriorityText(priority) {
-        if (priority === "high") return "Високий";
-        if (priority === "medium") return "Середній";
-        if (priority === "low") return "Низький";
-
-        return priority;
-    }
+    const searchInput = document.getElementById("task-search");
+    const subjectFilter = document.getElementById("filter-subject");
+    const priorityFilter = document.getElementById("filter-priority");
+    const tasksCount = document.getElementById("tasks-count");
+    const resetFilters = document.getElementById("reset-filters");
 
     function renderTasks() {
         tasksList.innerHTML = "";
 
-        const filteredTasks = currentFilter === "all"
-            ? allTasks
-            : allTasks.filter(task => task.status === currentFilter);
+        const searchQuery = searchInput.value.trim().toLowerCase();
+        const selectedSubject = subjectFilter.value;
+        const selectedPriority = priorityFilter.value;
+
+        const filteredTasks = allTasks.filter((task) => {
+        const matchesStatus =
+            currentFilter === "all" ||
+            task.status === currentFilter;
+
+        const matchesSearch =
+            task.title.toLowerCase().includes(searchQuery) ||
+            (task.description || "").toLowerCase().includes(searchQuery);
+
+        const matchesSubject =
+            selectedSubject === "all" ||
+         String(task.subject_id) === selectedSubject;
+
+        const matchesPriority =
+            selectedPriority === "all" ||
+            task.priority === selectedPriority;
+
+        return matchesStatus &&
+           matchesSearch &&
+           matchesSubject &&
+           matchesPriority;
+        });
+
+            tasksCount.textContent =
+            `Знайдено завдань: ${filteredTasks.length}`;
 
         if (filteredTasks.length === 0) {
-            tasksList.innerHTML = "<p>Завдань поки немає.</p>";
-            return;
-        }
+             tasksList.innerHTML = allTasks.length === 0
+                ? "<p>Завдань поки немає. Створіть своє перше завдання.</p>"
+                : "<p>За вибраними параметрами нічого не знайдено. Спробуйте змінити або скинути фільтри.</p>";
+
+        return;
+}
 
         filteredTasks.forEach((task) => {
             const card = document.createElement("div");
@@ -383,6 +426,13 @@ if (tasksList) {
 
             info.appendChild(title);
             info.appendChild(subject);
+
+            const status = document.createElement("span");
+
+            status.className = `status-badge status-${task.status}`;
+            status.textContent = getStatusText(task.status);
+
+            info.appendChild(status);
 
             const date = document.createElement("div");
             date.className = "task-date";
@@ -481,6 +531,18 @@ if (tasksList) {
         allTasks = await tasksResponse.json();
         allSubjects = await subjectsResponse.json();
 
+        subjectFilter.innerHTML =
+            '<option value="all">Усі предмети</option>';
+
+        allSubjects.forEach((subject) => {
+            const option = document.createElement("option");
+
+            option.value = subject.id;
+            option.textContent = subject.name;
+
+            subjectFilter.appendChild(option);
+        });
+
         loading.style.display = "none";
 
         renderTasks();
@@ -504,6 +566,31 @@ if (tasksList) {
             renderTasks();
         });
     });
+
+
+
+    searchInput.addEventListener("input", renderTasks);
+
+    subjectFilter.addEventListener("change", renderTasks);
+
+    priorityFilter.addEventListener("change", renderTasks);
+
+        resetFilters.addEventListener("click", () => {
+        searchInput.value = "";
+        subjectFilter.value = "all";
+        priorityFilter.value = "all";
+
+        currentFilter = "all";
+
+    filterButtons.forEach((button) => {
+        button.classList.toggle(
+            "active",
+            button.dataset.status === "all"
+        );
+    });
+
+    renderTasks();
+});
 
     loadTasks();
 }
@@ -755,3 +842,25 @@ if (statisticsContent) {
 
     loadStatistics();
 }
+const logoutLinks = document.querySelectorAll(".logout-link");
+
+logoutLinks.forEach((link) => {
+    link.addEventListener("click", async (event) => {
+        event.preventDefault();
+
+        try {
+            const response = await fetch("/api/logout", {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                throw new Error("Не вдалося завершити сесію");
+            }
+
+            window.location.href = "/login";
+
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+});

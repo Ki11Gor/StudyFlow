@@ -25,11 +25,14 @@ def client():
     with test_app.app_context():
         db.create_all()
 
-        with test_app.test_client() as client:
-            yield client
+        try:
+            with test_app.test_client() as client:
+                yield client
 
-        db.session.remove()
-        db.drop_all()
+        finally:
+            db.session.remove()
+            db.drop_all()
+            db.engine.dispose()
 
 
 def test_register_success(client):
@@ -159,3 +162,190 @@ def test_create_task_and_statistics(client):
     assert statistics["total"] == 1
     assert statistics["planned"] == 1
     assert statistics["completed"] == 0
+
+    # Additional tests for StudyFlow 2.0
+
+def register_and_login(client):
+    response = client.post(
+        "/api/register",
+        json={
+            "username": "student",
+            "email": "student@test.com",
+            "password": "123456"
+        }
+    )
+    assert response.status_code == 201
+
+    response = client.post(
+        "/api/login",
+        json={
+            "email": "student@test.com",
+            "password": "123456"
+        }
+    )
+    assert response.status_code == 200
+
+
+def create_subject(client, name):
+    response = client.post(
+        "/api/subjects",
+        json={"name": name}
+    )
+    assert response.status_code == 201
+
+    return response.get_json()["subject"]["id"]
+
+
+def create_task(client, subject_id):
+    response = client.post(
+        "/api/tasks",
+        json={
+            "title": "Тестове завдання",
+            "description": "Перевірка функціоналу",
+            "subject_id": subject_id,
+            "deadline": "2027-01-15",
+            "priority": "high",
+            "status": "planned"
+        }
+    )
+    assert response.status_code == 201
+
+    return response.get_json()["task"]["id"]
+
+
+# Test 6. Incorrect password
+def test_login_wrong_password(client):
+    register_and_login(client)
+    client.post("/api/logout")
+
+    response = client.post(
+        "/api/login",
+        json={
+            "email": "student@test.com",
+            "password": "wrong-password"
+        }
+    )
+
+    assert response.status_code == 401
+
+
+# Test 7. Logout
+def test_logout(client):
+    register_and_login(client)
+
+    assert client.get("/api/tasks").status_code == 200
+
+    response = client.post("/api/logout")
+
+    assert response.status_code == 200
+
+    assert client.get("/api/tasks").status_code == 401
+
+
+# Test 8. Unauthorized access
+def test_unauthorized_access(client):
+    endpoints = [
+        "/api/subjects",
+        "/api/tasks",
+        "/api/tasks/1",
+        "/api/tasks/upcoming",
+        "/api/statistics"
+    ]
+
+    for endpoint in endpoints:
+        response = client.get(endpoint)
+        assert response.status_code == 401
+
+
+# Test 9. Update subject
+def test_update_subject(client):
+    register_and_login(client)
+
+    subject_id = create_subject(client, "Програмування")
+
+    response = client.put(
+        f"/api/subjects/{subject_id}",
+        json={"name": "Вебпрограмування"}
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["subject"]["name"] == "Вебпрограмування"
+
+    subjects = client.get("/api/subjects").get_json()
+
+    assert any(
+        subject["id"] == subject_id
+        and subject["name"] == "Вебпрограмування"
+        for subject in subjects
+    )
+
+
+# Test 10. Delete subject
+def test_delete_subject(client):
+    register_and_login(client)
+
+    subject_id = create_subject(client, "Математика")
+
+    response = client.delete(
+        f"/api/subjects/{subject_id}"
+    )
+
+    assert response.status_code == 200
+
+    subjects = client.get("/api/subjects").get_json()
+
+    assert subjects == []
+
+
+# Test 11. Update task and change subject
+def test_update_task(client):
+    register_and_login(client)
+
+    subject1 = create_subject(client, "Програмування")
+    subject2 = create_subject(client, "Бази даних")
+
+    task_id = create_task(client, subject1)
+
+    response = client.put(
+        f"/api/tasks/{task_id}",
+        json={
+            "title": "Оновлене завдання",
+            "description": "Оновлений опис",
+            "subject_id": subject2,
+            "priority": "medium",
+            "status": "completed",
+            "deadline": "2027-01-20"
+        }
+    )
+
+    assert response.status_code == 200
+
+    response = client.get(f"/api/tasks/{task_id}")
+    assert response.status_code == 200
+
+    task = response.get_json()
+
+    assert task["title"] == "Оновлене завдання"
+    assert task["description"] == "Оновлений опис"
+    assert task["subject_id"] == subject2
+    assert task["priority"] == "medium"
+    assert task["status"] == "completed"
+    assert task["deadline"] == "2027-01-20"
+
+
+# Test 12. Delete task
+def test_delete_task(client):
+    register_and_login(client)
+
+    subject_id = create_subject(client, "Програмування")
+    task_id = create_task(client, subject_id)
+
+    response = client.delete(
+        f"/api/tasks/{task_id}"
+    )
+
+    assert response.status_code == 200
+
+    response = client.get(f"/api/tasks/{task_id}")
+
+    assert response.status_code == 404
