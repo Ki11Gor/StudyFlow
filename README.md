@@ -216,12 +216,6 @@ git clone https://github.com/Ki11Gor/StudyFlow.git
 cd StudyFlow
 ```
 
-До публікації версії 2.0 в основній гілці:
-
-```powershell
-git switch feature/improvement
-```
-
 ### 2. Створення віртуального середовища
 
 ```powershell
