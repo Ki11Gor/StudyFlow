@@ -9,8 +9,8 @@ from routes.subjects import subjects_bp
 from routes.tasks import tasks_bp
 
 
-@pytest.fixture
-def client():
+@pytest.fixture(name="client")
+def test_client_fixture():
     """Create an isolated Flask test client."""
     test_app = Flask(__name__)
 
