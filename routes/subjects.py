@@ -4,6 +4,7 @@ from routes.helpers import get_current_user_id, get_user_subject
 
 subjects_bp = Blueprint("subjects", __name__)
 
+
 @subjects_bp.route("/api/subjects", methods=["GET"])
 def get_subjects():
     user_id = get_current_user_id()

@@ -11,6 +11,7 @@ tasks_bp = Blueprint("tasks", __name__)
 VALID_PRIORITIES = ["low", "medium", "high"]
 VALID_STATUSES = ["planned", "in_progress", "completed"]
 
+
 def task_to_dict(task):
     return {
         "id": task.id,
@@ -21,6 +22,7 @@ def task_to_dict(task):
         "status": task.status,
         "subject_id": task.subject_id
     }
+
 
 def get_user_task(task_id, user_id):
     return Task.query.filter_by(
@@ -37,6 +39,7 @@ def parse_deadline(deadline_value):
         deadline_value,
         "%Y-%m-%d"
     ).date()
+
 
 @tasks_bp.route("/api/tasks", methods=["GET"])
 def get_tasks():
@@ -166,7 +169,7 @@ def update_task(task_id):
             return jsonify({"error": "Предмет не знайдено"}), 404
 
         task.subject_id = subject_id
-    
+
     if "priority" in data:
         if data["priority"] not in VALID_PRIORITIES:
             return jsonify({"error": "Некоректний пріоритет"}), 400
@@ -214,6 +217,7 @@ def delete_task(task_id):
         "message": "Завдання успішно видалено"
     }), 200
 
+
 @tasks_bp.route("/api/tasks/upcoming", methods=["GET"])
 def get_upcoming_tasks():
     user_id = get_current_user_id()
@@ -230,6 +234,7 @@ def get_upcoming_tasks():
     return jsonify([
         task_to_dict(task) for task in tasks
     ]), 200
+
 
 @tasks_bp.route("/api/statistics", methods=["GET"])
 def get_statistics():

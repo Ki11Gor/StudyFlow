@@ -46,7 +46,8 @@ def test_register_success(client):
     )
 
     assert response.status_code == 201
-    assert response.get_json()["message"] == "Користувача успішно зареєстровано"
+    assert response.get_json(
+    )["message"] == "Користувача успішно зареєстровано"
 
 
 def test_register_invalid_email(client):
@@ -164,6 +165,7 @@ def test_create_task_and_statistics(client):
     assert statistics["completed"] == 0
 
     # Additional tests for StudyFlow 2.0
+
 
 def register_and_login(client):
     response = client.post(
