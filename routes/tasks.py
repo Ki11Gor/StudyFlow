@@ -1,8 +1,9 @@
-from flask import Blueprint, request, jsonify
 from datetime import datetime
 
-from models import db, Task, Subject
-from routes.helpers import get_current_user_id
+from flask import Blueprint, request, jsonify
+
+from models import db, Task
+from routes.helpers import get_current_user_id, get_user_subject
 
 
 tasks_bp = Blueprint("tasks", __name__)
@@ -91,10 +92,7 @@ def create_task():
     if not subject_id:
         return jsonify({"error": "Необхідно вибрати предмет"}), 400
 
-    subject = Subject.query.filter_by(
-        id=subject_id,
-        user_id=user_id
-    ).first()
+    subject = get_user_subject(subject_id, user_id)
 
     if not subject:
         return jsonify({"error": "Предмет не знайдено"}), 404
@@ -158,14 +156,11 @@ def update_task(task_id):
 
     if "description" in data:
         task.description = str(data["description"]).strip()
-    
+
     if "subject_id" in data:
         subject_id = data["subject_id"]
 
-        subject = Subject.query.filter_by(
-            id=subject_id,
-            user_id=user_id
-        ).first()
+        subject = get_user_subject(subject_id, user_id)
 
         if not subject:
             return jsonify({"error": "Предмет не знайдено"}), 404

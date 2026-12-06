@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from models import db, Subject
-from routes.helpers import get_current_user_id
+from routes.helpers import get_current_user_id, get_user_subject
 
 subjects_bp = Blueprint("subjects", __name__)
 
@@ -63,10 +63,7 @@ def update_subject(subject_id):
     if not user_id:
         return jsonify({"error": "Необхідна авторизація"}), 401
 
-    subject = Subject.query.filter_by(
-        id=subject_id,
-        user_id=user_id
-    ).first()
+    subject = get_user_subject(subject_id, user_id)
 
     if not subject:
         return jsonify({"error": "Предмет не знайдено"}), 404
