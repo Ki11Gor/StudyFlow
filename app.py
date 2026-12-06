@@ -1,6 +1,10 @@
+"""Main module of the StudyFlow application."""
+
 import os
+
 from dotenv import load_dotenv
 from flask import Flask, render_template
+
 from models import db
 from routes.auth import auth_bp
 from routes.subjects import subjects_bp
@@ -30,41 +34,49 @@ app.register_blueprint(tasks_bp)
 
 @app.route("/")
 def index():
+    """Render the home page."""
     return render_template("index.html")
 
 
 @app.route("/login")
 def login_page():
+    """Render the login page."""
     return render_template("login.html")
 
 
 @app.route("/register")
 def register_page():
+    """Render the registration page."""
     return render_template("register.html")
 
 
 @app.route("/subjects")
 def subjects_page():
+    """Render the subjects page."""
     return render_template("subjects.html")
 
 
 @app.route("/tasks")
 def tasks_page():
+    """Render the tasks page."""
     return render_template("tasks.html")
 
 
 @app.route("/tasks/add")
 def add_task_page():
+    """Render the task creation form."""
     return render_template("add_task.html")
 
 
 @app.route("/tasks/edit/<int:task_id>")
 def edit_task_page(task_id):
+    """Render the task editing form."""
     return render_template("edit_task.html", task_id=task_id)
 
 
 @app.route("/statistics")
 def statistics_page():
+    """Render the statistics page."""
     return render_template("statistics.html")
 
 

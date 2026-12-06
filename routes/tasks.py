@@ -1,3 +1,5 @@
+"""Academic task management and statistics API."""
+
 from datetime import datetime
 
 from flask import Blueprint, request, jsonify
@@ -13,6 +15,7 @@ VALID_STATUSES = ["planned", "in_progress", "completed"]
 
 
 def task_to_dict(task):
+    """Convert a task into a dictionary."""
     return {
         "id": task.id,
         "title": task.title,
@@ -25,6 +28,7 @@ def task_to_dict(task):
 
 
 def get_user_task(task_id, user_id):
+    """Return a task owned by the current user."""
     return Task.query.filter_by(
         id=task_id,
         user_id=user_id
@@ -32,6 +36,7 @@ def get_user_task(task_id, user_id):
 
 
 def parse_deadline(deadline_value):
+    """Convert a deadline string into a date."""
     if not deadline_value:
         return None
 
@@ -43,6 +48,7 @@ def parse_deadline(deadline_value):
 
 @tasks_bp.route("/api/tasks", methods=["GET"])
 def get_tasks():
+    """Return all tasks owned by the current user."""
     user_id = get_current_user_id()
 
     if not user_id:
@@ -57,6 +63,7 @@ def get_tasks():
 
 @tasks_bp.route("/api/tasks/<int:task_id>", methods=["GET"])
 def get_task(task_id):
+    """Return a specific task."""
     user_id = get_current_user_id()
 
     if not user_id:
@@ -72,6 +79,7 @@ def get_task(task_id):
 
 @tasks_bp.route("/api/tasks", methods=["POST"])
 def create_task():
+    """Create a new academic task."""
     user_id = get_current_user_id()
 
     if not user_id:
@@ -134,6 +142,7 @@ def create_task():
 
 @tasks_bp.route("/api/tasks/<int:task_id>", methods=["PUT"])
 def update_task(task_id):
+    """Update an existing academic task."""
     user_id = get_current_user_id()
 
     if not user_id:
@@ -200,6 +209,7 @@ def update_task(task_id):
 
 @tasks_bp.route("/api/tasks/<int:task_id>", methods=["DELETE"])
 def delete_task(task_id):
+    """Delete an academic task."""
     user_id = get_current_user_id()
 
     if not user_id:
@@ -220,6 +230,7 @@ def delete_task(task_id):
 
 @tasks_bp.route("/api/tasks/upcoming", methods=["GET"])
 def get_upcoming_tasks():
+    """Return unfinished tasks ordered by deadline."""
     user_id = get_current_user_id()
 
     if not user_id:
@@ -238,6 +249,7 @@ def get_upcoming_tasks():
 
 @tasks_bp.route("/api/statistics", methods=["GET"])
 def get_statistics():
+    """Return task completion statistics."""
     user_id = get_current_user_id()
 
     if not user_id:

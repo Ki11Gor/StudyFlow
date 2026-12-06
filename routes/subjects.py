@@ -1,3 +1,5 @@
+"""Academic subject management API."""
+
 from flask import Blueprint, request, jsonify
 from models import db, Subject
 from routes.helpers import get_current_user_id, get_user_subject
@@ -7,6 +9,7 @@ subjects_bp = Blueprint("subjects", __name__)
 
 @subjects_bp.route("/api/subjects", methods=["GET"])
 def get_subjects():
+    """Get subjects."""
     user_id = get_current_user_id()
 
     if not user_id:
@@ -25,6 +28,7 @@ def get_subjects():
 
 @subjects_bp.route("/api/subjects", methods=["POST"])
 def create_subject():
+    """Create subject."""
     user_id = get_current_user_id()
 
     if not user_id:
@@ -59,6 +63,7 @@ def create_subject():
 
 @subjects_bp.route("/api/subjects/<int:subject_id>", methods=["PUT"])
 def update_subject(subject_id):
+    """Update subject."""
     user_id = get_current_user_id()
 
     if not user_id:
@@ -93,6 +98,7 @@ def update_subject(subject_id):
 
 @subjects_bp.route("/api/subjects/<int:subject_id>", methods=["DELETE"])
 def delete_subject(subject_id):
+    """Delete subject."""
     user_id = get_current_user_id()
 
     if not user_id:
