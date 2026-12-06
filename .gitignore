@@ -15,3 +15,6 @@ htmlcov/
 .env
 .env.*
 !.env.example
+
+# Static analysis reports
+pylint_report.txt

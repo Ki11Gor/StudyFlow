@@ -1,3 +1,5 @@
+"""User authentication API."""
+
 from flask import Blueprint, request, jsonify, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User
@@ -7,6 +9,7 @@ auth_bp = Blueprint("auth", __name__)
 
 @auth_bp.route("/api/register", methods=["POST"])
 def register():
+    """Register."""
     data = request.get_json()
 
     if not data:
@@ -46,6 +49,7 @@ def register():
 
 @auth_bp.route("/api/login", methods=["POST"])
 def login():
+    """Login."""
     data = request.get_json()
 
     if not data:
@@ -76,6 +80,7 @@ def login():
 
 @auth_bp.route("/api/logout", methods=["POST"])
 def logout():
+    """Logout."""
     session.pop("user_id", None)
 
     return jsonify({

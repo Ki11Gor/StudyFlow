@@ -1,3 +1,5 @@
+"""Database models for StudyFlow."""
+
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timezone
 
@@ -5,6 +7,7 @@ db = SQLAlchemy()
 
 
 class User(db.Model):
+    """Represent a registered user."""
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
@@ -26,6 +29,7 @@ class User(db.Model):
 
 
 class Subject(db.Model):
+    """Represent an academic subject."""
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     user_id = db.Column(
@@ -43,6 +47,7 @@ class Subject(db.Model):
 
 
 class Task(db.Model):
+    """Represent an academic task."""
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text)

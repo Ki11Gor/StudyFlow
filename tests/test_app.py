@@ -1,3 +1,5 @@
+"""Automated tests for the StudyFlow API."""
+
 import pytest
 from flask import Flask
 
@@ -9,6 +11,7 @@ from routes.tasks import tasks_bp
 
 @pytest.fixture
 def client():
+    """Create an isolated Flask test client."""
     test_app = Flask(__name__)
 
     test_app.config["TESTING"] = True
@@ -36,6 +39,7 @@ def client():
 
 
 def test_register_success(client):
+    """Verify register success."""
     response = client.post(
         "/api/register",
         json={
@@ -46,10 +50,12 @@ def test_register_success(client):
     )
 
     assert response.status_code == 201
-    assert response.get_json()["message"] == "Користувача успішно зареєстровано"
+    assert response.get_json(
+    )["message"] == "Користувача успішно зареєстровано"
 
 
 def test_register_invalid_email(client):
+    """Verify register invalid email."""
     response = client.post(
         "/api/register",
         json={
@@ -64,6 +70,7 @@ def test_register_invalid_email(client):
 
 
 def test_login_success(client):
+    """Verify login success."""
     client.post(
         "/api/register",
         json={
@@ -86,6 +93,7 @@ def test_login_success(client):
 
 
 def test_create_subject(client):
+    """Verify create subject."""
     client.post(
         "/api/register",
         json={
@@ -115,6 +123,7 @@ def test_create_subject(client):
 
 
 def test_create_task_and_statistics(client):
+    """Verify create task and statistics."""
     client.post(
         "/api/register",
         json={
@@ -165,7 +174,9 @@ def test_create_task_and_statistics(client):
 
     # Additional tests for StudyFlow 2.0
 
+
 def register_and_login(client):
+    """Register and login."""
     response = client.post(
         "/api/register",
         json={
@@ -187,6 +198,7 @@ def register_and_login(client):
 
 
 def create_subject(client, name):
+    """Create subject."""
     response = client.post(
         "/api/subjects",
         json={"name": name}
@@ -197,6 +209,7 @@ def create_subject(client, name):
 
 
 def create_task(client, subject_id):
+    """Create task."""
     response = client.post(
         "/api/tasks",
         json={
@@ -215,6 +228,7 @@ def create_task(client, subject_id):
 
 # Test 6. Incorrect password
 def test_login_wrong_password(client):
+    """Verify login wrong password."""
     register_and_login(client)
     client.post("/api/logout")
 
@@ -231,6 +245,7 @@ def test_login_wrong_password(client):
 
 # Test 7. Logout
 def test_logout(client):
+    """Verify logout."""
     register_and_login(client)
 
     assert client.get("/api/tasks").status_code == 200
@@ -244,6 +259,7 @@ def test_logout(client):
 
 # Test 8. Unauthorized access
 def test_unauthorized_access(client):
+    """Verify unauthorized access."""
     endpoints = [
         "/api/subjects",
         "/api/tasks",
@@ -259,6 +275,7 @@ def test_unauthorized_access(client):
 
 # Test 9. Update subject
 def test_update_subject(client):
+    """Verify update subject."""
     register_and_login(client)
 
     subject_id = create_subject(client, "Програмування")
@@ -282,6 +299,7 @@ def test_update_subject(client):
 
 # Test 10. Delete subject
 def test_delete_subject(client):
+    """Verify delete subject."""
     register_and_login(client)
 
     subject_id = create_subject(client, "Математика")
@@ -299,6 +317,7 @@ def test_delete_subject(client):
 
 # Test 11. Update task and change subject
 def test_update_task(client):
+    """Verify update task."""
     register_and_login(client)
 
     subject1 = create_subject(client, "Програмування")
@@ -335,6 +354,7 @@ def test_update_task(client):
 
 # Test 12. Delete task
 def test_delete_task(client):
+    """Verify delete task."""
     register_and_login(client)
 
     subject_id = create_subject(client, "Програмування")
