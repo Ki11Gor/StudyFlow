@@ -1,5 +1,5 @@
 
-# 📚 StudyFlow 2.0
+# 📚 StudyFlow 2.1
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python)
 ![Flask](https://img.shields.io/badge/Flask-3.1-black?logo=flask)
