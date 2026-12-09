@@ -9,7 +9,8 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-yellow?logo=javascript)
 ![Tests](https://img.shields.io/badge/Tests-12%20passed-brightgreen)
 ![Coverage](https://img.shields.io/badge/Coverage-84%25-brightgreen)
-![Version](https://img.shields.io/badge/Version-2.0.0-blueviolet)
+![Version](https://img.shields.io/badge/Version-2.1.0-blueviolet)
+
 
 Вебзастосунок для **планування навчання та керування навчальними завданнями**.
 
