@@ -33,6 +33,38 @@ app.register_blueprint(auth_bp)
 app.register_blueprint(subjects_bp)
 app.register_blueprint(tasks_bp)
 
+@app.after_request
+def add_security_headers(response):
+    """Add security headers to HTTP responses."""
+
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self'; "
+        "style-src 'self'; "
+        "img-src 'self' data:; "
+        "font-src 'self'; "
+        "connect-src 'self'; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'"
+    )
+
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Cross-Origin-Embedder-Policy"] = "require-corp"
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["Permissions-Policy"] = (
+        "camera=(), microphone=(), geolocation=()"
+    )
+
+    if response.mimetype in ("text/html", "application/json"):
+        response.headers["Cache-Control"] = "no-store, private"
+
+    return response
+
 
 @app.route("/")
 def index():
