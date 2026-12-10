@@ -1,7 +1,7 @@
 
 # 📚 StudyFlow 2.1
 
-![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python)
+![Python](https://img.shields.io/badge/Python-3.13%20%7C%203.14-blue?logo=python)
 ![Flask](https://img.shields.io/badge/Flask-3.1-black?logo=flask)
 ![SQLite](https://img.shields.io/badge/SQLite-Database-blue?logo=sqlite)
 ![HTML5](https://img.shields.io/badge/HTML5-Frontend-orange?logo=html5)
@@ -10,7 +10,8 @@
 ![Tests](https://img.shields.io/badge/Tests-12%20passed-brightgreen)
 ![Coverage](https://img.shields.io/badge/Coverage-84%25-brightgreen)
 ![Version](https://img.shields.io/badge/Version-2.1.0-blueviolet)
-
+![Docker](https://img.shields.io/badge/Docker-Enabled-blue?logo=docker)
+![Render](https://img.shields.io/badge/Render-Deployed-black?logo=render)
 
 Вебзастосунок для **планування навчання та керування навчальними завданнями**.
 
@@ -26,7 +27,7 @@
 
 ---
 
-## 🚀 Що нового у StudyFlow 2.0
+## 🚀 Що нового у StudyFlow 2.1
 
 - 🔍 Пошук завдань за назвою та описом.
 - 📚 Фільтрація за навчальним предметом.
@@ -40,6 +41,94 @@
 - 🧹 Рефакторинг серверної частини.
 - 🧪 Розширення автоматизованих тестів до 12.
 - 📈 Збільшення покриття серверного коду до 84%.
+- 🐳 Контейнеризація за допомогою Docker.
+- ⚙️ Запуск серверної частини через Gunicorn.
+- 💾 Постійне локальне сховище Docker Volume.
+- ☁️ Автоматичне розгортання на Render.
+- 🛡️ Покращення безпеки застосунку.
+- 🔐 Дев'ять захисних HTTP-заголовків.
+- 🎨 Оновлений графічний інтерфейс.
+- 📱 Покращена мобільна адаптивність.
+- 🧭 Іконки навігаційного меню.
+
+---
+
+## 🌐 Публічна версія
+
+[Відкрити StudyFlow](https://studyflow-hs74.onrender.com)
+
+Автоматичне розгортання виконується на Render
+після інтеграції змін у гілку main.
+
+---
+
+## 🐳 Запуск через Docker
+
+Перед запуском необхідно встановити Docker Desktop
+та створити файл `.env` із власним SECRET_KEY.
+
+```powershell
+docker compose up --build -d
+```
+
+Перевірка стану контейнера:
+
+```powershell
+docker compose ps
+```
+
+Локальна адреса: http://127.0.0.1:8080
+
+Зупинка застосунку:
+
+```powershell
+docker compose down
+```
+
+Для запуску використовується Python 3.14 та Gunicorn.
+Дані SQLite зберігаються у Docker Volume.
+
+---
+
+## 🛡️ Результати аудиту безпеки
+
+| Інструмент | Результат |
+|---|---|
+| pip-audit | 0 відомих вразливостей |
+| Bandit | 0 зауважень |
+| Docker Scout | 60 → 32 вразливості |
+| OWASP ZAP | 0 High, 0 Medium, 0 Low |
+| HTTP Security Headers | 9 заголовків |
+| Pylint | 9,83/10 |
+| Pytest | 12/12 |
+| Покриття серверних модулів | 83,97% |
+
+Результати OWASP ZAP отримано під час пасивного
+сканування без авторизації.
+
+Залишкові вразливості Docker-образу потребують
+подальшого моніторингу.
+
+---
+
+## 📖 Документація
+
+- [Інструкція користувача](docs/USER_GUIDE.md)
+- [Інструкція з розгортання](docs/DEPLOYMENT.md)
+- [Історія змін](CHANGELOG.md)
+
+---
+
+## ⚠️ Відомі обмеження
+
+- На безкоштовному тарифі Render дані SQLite
+  можуть втрачатися після повторного розгортання.
+- Після періоду неактивності перший запуск
+  публічної версії може займати більше часу.
+- Необхідне подальше тестування безпеки.
+- Залишкові вразливості Docker-образу
+  потребують подальшого моніторингу.
+
 
 ---
 
@@ -110,6 +199,9 @@
 | Security | Werkzeug, Flask Session, python-dotenv |
 | Testing | pytest, pytest-cov, coverage |
 | Version Control | Git, GitHub |
+| Containerization | Docker, Docker Compose |
+| Web Server | Gunicorn |
+| Hosting | Render |
 
 ---
 
@@ -141,6 +233,13 @@ StudyFlow/
 ├── models.py
 ├── requirements.txt
 ├── README.md
+├── CHANGELOG.md
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
+├── docs/
+│   ├── USER_GUIDE.md
+│   └── DEPLOYMENT.md
 ├── .gitignore
 ├── .env.example
 │
@@ -352,53 +451,6 @@ start htmlcov/index.html
 
 ---
 
-## 🐳 Запуск через Docker
-
-Для запуску необхідно встановити Docker Desktop
-та створити файл .env із власним SECRET_KEY.
-
-```powershell
-docker compose up --build -d
-```
-
-Локальна адреса: http://127.0.0.1:8080
-
-Зупинка застосунку:
-
-```powershell
-docker compose down
-```
-
-Для запуску використовується Python 3.14 та Gunicorn.
-Дані SQLite зберігаються у постійному Docker Volume.
-
-## 🌐 Публічна версія
-
-https://studyflow-hs74.onrender.com
-
-Автоматичне розгортання виконується на Render
-після інтеграції змін у гілку main.
-
-Обмеження: на безкоштовному тарифі Render дані
-SQLite можуть втрачатися після повторного розгортання.
-
-## 🛡 Результати аудиту безпеки
-
-| Інструмент | Результат |
-|---|---|
-| pip-audit | 0 відомих вразливостей залежностей |
-| Bandit | 0 зауважень |
-| Docker Scout | Зменшення з 60 до 32 |
-| OWASP ZAP | 0 High, 0 Medium, 0 Low |
-| HTTP Security Headers | 9 заголовків |
-| Pylint | 9,83/10 |
-| Pytest | 12/12 |
-| Покриття серверних модулів | 83,97% |
-
-Залишкові вразливості Docker-образу потребують
-подальшого моніторингу. OWASP ZAP використовувався
-в пасивному режимі без авторизації.
-
 ## 🔮 Подальший розвиток
 
 - 📅 Календар навчальних завдань.
@@ -407,16 +459,15 @@ SQLite можуть втрачатися після повторного роз�
 - 📊 Розширена статистика.
 - 👥 Навчальні групи.
 - 🗄 Перехід на PostgreSQL.
-- ☁️ Розгортання на сервері.
 - 📱 Мобільний застосунок.
 
 ---
 
 ## 📌 Статус проєкту
 
-StudyFlow 2.0 — доопрацьована версія навчального MVP.
-
-Проєкт створено в межах першої та другої частин навчальної практики зі створення програмних продуктів.
+StudyFlow 2.1 — вдосконалена версія навчального MVP,
+що включає оновлений інтерфейс, контейнеризацію,
+покращення безпеки та публічне розгортання на Render.
 
 ---
 
