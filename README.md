@@ -1,7 +1,7 @@
 
-# 📚 StudyFlow 2.0
+# 📚 StudyFlow 2.1
 
-![Python](https://img.shields.io/badge/Python-3.13-blue?logo=python)
+![Python](https://img.shields.io/badge/Python-3.13%20%7C%203.14-blue?logo=python)
 ![Flask](https://img.shields.io/badge/Flask-3.1-black?logo=flask)
 ![SQLite](https://img.shields.io/badge/SQLite-Database-blue?logo=sqlite)
 ![HTML5](https://img.shields.io/badge/HTML5-Frontend-orange?logo=html5)
@@ -9,7 +9,9 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-yellow?logo=javascript)
 ![Tests](https://img.shields.io/badge/Tests-12%20passed-brightgreen)
 ![Coverage](https://img.shields.io/badge/Coverage-84%25-brightgreen)
-![Version](https://img.shields.io/badge/Version-2.0.0-blueviolet)
+![Version](https://img.shields.io/badge/Version-2.1.0-blueviolet)
+![Docker](https://img.shields.io/badge/Docker-Enabled-blue?logo=docker)
+![Render](https://img.shields.io/badge/Render-Deployed-black?logo=render)
 
 Вебзастосунок для **планування навчання та керування навчальними завданнями**.
 
@@ -350,6 +352,70 @@ start htmlcov/index.html
 Інтерфейс адаптується до різних розмірів екрана.
 
 ---
+
+## 🚀 Що нового у StudyFlow 2.1
+
+- Контейнеризація за допомогою Docker.
+- Запуск через Gunicorn.
+- Постійне локальне сховище Docker Volume.
+- Автоматичне розгортання на Render.
+- Покращення безпеки застосунку.
+- Дев'ять захисних HTTP-заголовків.
+- Оновлений графічний інтерфейс.
+- Покращена мобільна адаптивність.
+- Іконки навігаційного меню.
+
+## 🌐 Публічна версія
+
+[Відкрити StudyFlow](https://studyflow-hs74.onrender.com)
+
+## 🐳 Запуск через Docker
+
+Перед запуском необхідно створити файл .env
+із власним SECRET_KEY.
+
+```powershell
+docker compose up --build -d
+```
+
+Локальна адреса: http://127.0.0.1:8080
+
+Зупинка застосунку:
+
+```powershell
+docker compose down
+```
+
+## 🛡 Результати аудиту безпеки
+
+| Інструмент | Результат |
+|---|---|
+| pip-audit | 0 відомих вразливостей |
+| Bandit | 0 зауважень |
+| Docker Scout | 60 → 32 вразливості |
+| OWASP ZAP | 0 High, 0 Medium, 0 Low |
+| Security Headers | 9 заголовків |
+| Pylint | 9,83/10 |
+| Pytest | 12/12 |
+| Покриття серверних модулів | 83,97% |
+
+Результати OWASP ZAP отримано під час пасивного
+сканування без авторизації. Залишкові вразливості
+Docker-образу потребують подальшого моніторингу.
+
+## 📖 Документація
+
+- [Інструкція користувача](docs/USER_GUIDE.md)
+- [Інструкція з розгортання](docs/DEPLOYMENT.md)
+- [Історія змін](CHANGELOG.md)
+
+## ⚠️ Відомі обмеження
+
+На безкоштовному тарифі Render дані SQLite
+можуть втрачатися після повторного розгортання.
+
+Після періоду неактивності перший запуск
+публічної версії може займати більше часу.
 
 ## 🔮 Подальший розвиток
 

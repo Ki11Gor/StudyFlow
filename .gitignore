@@ -18,3 +18,8 @@ htmlcov/
 
 # Static analysis reports
 pylint_report.txt
+# Security audit reports
+bandit_report.json
+scout_high.txt
+docker_scout_report.md
+security_reports/
