@@ -1,9 +1,11 @@
 """Main module of the StudyFlow application."""
 
 import os
+from time import perf_counter
 
 from dotenv import load_dotenv
-from flask import Flask, render_template
+from flask import Flask, render_template, g
+from logging_config import configure_logging
 
 from models import db
 from routes.auth import auth_bp
@@ -13,6 +15,7 @@ from routes.tasks import tasks_bp
 load_dotenv()
 
 app = Flask(__name__)
+configure_logging(app)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
     "DATABASE_URL", "sqlite:///studyflow.db"
@@ -32,6 +35,32 @@ db.init_app(app)
 app.register_blueprint(auth_bp)
 app.register_blueprint(subjects_bp)
 app.register_blueprint(tasks_bp)
+
+@app.before_request
+def start_request_timer():
+    """Record the request start time."""
+    g.request_start = perf_counter()
+
+
+@app.after_request
+def log_request(response):
+    """Log HTTP request details."""
+
+    duration_ms = round(
+        (perf_counter() - g.request_start) * 1000,
+        2
+    )
+
+    app.logger.info(
+        "HTTP request completed",
+        extra={
+            "status_code": response.status_code,
+            "duration_ms": duration_ms
+        }
+    )
+
+    return response
+
 
 @app.after_request
 def add_security_headers(response):
