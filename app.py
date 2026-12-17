@@ -4,7 +4,9 @@ import os
 from time import perf_counter
 
 from dotenv import load_dotenv
-from flask import Flask, render_template, g
+from flask import Flask, render_template, g, jsonify
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from logging_config import configure_logging
 
 from models import db
@@ -94,6 +96,28 @@ def add_security_headers(response):
 
     return response
 
+
+@app.route("/health", methods=["GET"])
+def health_check():
+    """Check application and database readiness."""
+
+    try:
+        db.session.execute(text("SELECT 1"))
+
+        return jsonify({
+            "status": "healthy",
+            "application": "StudyFlow",
+            "database": "connected"
+        }), 200
+
+    except SQLAlchemyError:
+        app.logger.exception("Database health check failed")
+
+        return jsonify({
+            "status": "unhealthy",
+            "application": "StudyFlow",
+            "database": "unavailable"
+        }), 503
 
 @app.route("/")
 def index():
